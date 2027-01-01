@@ -62,7 +62,7 @@ const nam=(id,g,n)=>H(id,g,n+' namaz on time','Pray qaza + sadqah (set amount)',
 const ex=(id,n)=>H(id,'ex',n,'Do it double tomorrow','Workout gear');
 const care=(id,n)=>H(id,'care',n,'Do not skip it tomorrow','Something nice for yourself');
 const FRESH=[
-nam(100,'fajr','Fajr'),H(101,'fajr','Surah Talaq, ayat 2 and 3','Read twice the next day','Favourite tea'),azk(102,'fajr'),H(103,'fajr','Surah Kahf (Jumma)','Sadqah (set amount)','Outing with friends',{day:5}),
+nam(100,'fajr','Fajr'),H(101,'fajr','Surah Talaq, ayat 2 and 3','Read twice the next day','Favourite tea'),azk(102,'fajr'),H(104,'fajr','Daily Quran recitation','Read double the next day','An Islamic book you like'),H(103,'fajr','Surah Kahf (Jumma)','Sadqah (set amount)','Outing with friends',{day:5}),
 nam(110,'zuhr','Zuhr'),azk(111,'zuhr'),nam(120,'asr','Asr'),azk(121,'asr'),
 nam(130,'maghrib','Maghrib'),H(2,'maghrib','Surah Waqiah','Read it after Isha','Favourite tea'),azk(131,'maghrib'),
 nam(140,'isha','Isha'),azk(141,'isha'),H(142,'isha','Surah Mulk','10 extra minutes of Quran in the morning','A good breakfast'),H(143,'isha','Surah Ikhlas x3','Read in the morning','A good breakfast'),H(144,'isha','Ayatul Kursi','Read in the morning','A good breakfast'),H(145,'isha','Last 2 ayat of Surah Baqarah','Read in the morning','A good breakfast'),
@@ -77,13 +77,16 @@ H(11,'other','Guard my eyes (no adult content)','No social media for 24 hours','
 H(12,'other',atob('TWFzdHVyYmF0aW9uIGNvbnRyb2w='),'Sadqah (set amount) + phone off at night for 3 days','Something for yourself'),
 {id:'h16',f:'m',n:'Save my target amount on payday',s:'No eating out',r:'Family treat'},
 {id:'h17',f:'m',n:'Sadqah and family share',s:'Pay the same day + set a reminder',r:'Peace of mind and dua'}];
-function upgrade(x){if(x.v===2)return x;
+function upgrade(x){if(x.v===3)return x;if(x.v!==2)x=toV2(x);
+ if(!x.items.some(i=>i.id==='h104')){const at=x.items.findIndex(i=>i.id==='h102');x.items.splice(at<0?x.items.length:at+1,0,FRESH.find(i=>i.id==='h104'))}
+ x.v=3;return x}
+function toV2(x){
  const drop=['h0','h1','h3','h4','h6','h13','h14','h15'],old={};x.items.forEach(i=>old[i.id]=i);
  const items=FRESH.map(n=>{const o=old[n.id];if(!o)return n;const m=Object.assign({},n,{s:o.s,r:o.r});
   if(o.n!=='Self-control'&&n.id!=='h2')m.n=o.n;return m});
  x.items.forEach(i=>{if(!drop.includes(i.id)&&!FRESH.some(n=>n.id===i.id))items.push(i.f==='d'?Object.assign({g:'other'},i):i)});
  return {v:2,items,log:x.log||{}}}
-let S={v:2,items:FRESH,log:{}};
+let S={v:3,items:FRESH,log:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.items)S=upgrade(x)}catch(e){}
 let tab='d',off=0,edit=null,note='',armed='';const open=new Set();
 function sure(b){if(armed===b.dataset.a){armed='';return true}armed=b.dataset.a;b.textContent='Tap again to confirm';return false}
