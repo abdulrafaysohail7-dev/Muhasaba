@@ -32,6 +32,7 @@ label{display:block;font-size:13px;color:var(--m);margin-top:8px}
 .chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--m)}
 .chart i{display:block;width:100%;background:var(--n);border-radius:5px 5px 0 0;min-height:2px}
 h2{font-size:16px;margin:4px 0 8px}
+.sec{margin:16px 4px 8px}.az{border-top:1px solid var(--l);margin-top:10px;padding-top:10px}.ar{font-size:21px;line-height:2;white-space:pre-line;margin-top:6px}
 </style>
 </head>
 <body>
@@ -42,30 +43,49 @@ h2{font-size:16px;margin:4px 0 8px}
 <nav id="nav"></nav>
 <script>
 const KEY='muhasaba-v1';
-const GOAL={d:7,w:4,m:3},UNIT={d:'days',w:'weeks',m:'months'};
-const seed=[
-['d','5 prayers on time','Pray qaza + sadqah (set amount)','Favourite meal'],
-['d','Quran and azkaar','Double the next day','An Islamic book you like'],
-['d','Surah Waqiah after Maghrib','Read it after Isha','Favourite tea'],
-['d','Surah Al-Alaq, ayat 2 and 3','Read twice the next day','Favourite tea'],
-['d','Before sleep: Mulk, Ayatul Kursi, last 2 ayat of Baqarah, Ikhlas x3','10 extra minutes of Quran in the morning','A good breakfast'],
-['d','Sleep 7 to 8 hours','Go to bed 30 minutes early','Relax on your day off'],
-['d','30 minutes walk or exercise','15 extra minutes tomorrow','Workout gear'],
-['d','60 minutes on a new skill','Make it up on the weekend','A course or book'],
-['d','English speaking practice (15 min)','30 minutes tomorrow','An English film you like'],
-['d','Learn one new thing about agriculture','Learn two tomorrow','Field visit or seminar'],
-['d','Side hustle time (30 min)','1 hour on the weekend','Spend part of the earnings on yourself'],
-['d','Guard my eyes (no adult content)','No social media for 24 hours','Outing or a match'],
-['d','Self-control','Sadqah (set amount) + phone off at night for 3 days','Something for yourself'],
-['w','Surah Kahf on Jumma','Sadqah (set amount)','Outing with friends'],
-['w','Call a relative or old friend','Call two next week','Favourite snack'],
-['w','Weekly review and plan','Do it first thing next day','An hour of free time'],
-['m','Save my target amount on payday','No eating out','Family treat'],
-['m','Sadqah and family share','Pay the same day + set a reminder','Peace of mind and dua']
-].map((a,i)=>({id:'h'+i,f:a[0],n:a[1],s:a[2],r:a[3]}));
-let S={items:seed,log:{}};
-try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.items)S=x}catch(e){}
-let tab='d',off=0,edit=null,note='',armed='';
+const UNIT={d:'days',w:'weeks',m:'months'};
+const SEC=[['fajr','Fajr'],['zuhr','Zuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['ex','Exercise'],['care','Personal care'],['other','Other habits']];
+const AZKAAR=[
+['Ayatul Kursi',1,'اَللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ'],
+['Muawwizat',3,'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ\n\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ\n\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ'],
+['Istighfar',3,'أَسْتَغْفِرُ اللَّهَ'],
+['Tasbih',3,'سُبْحَانَ اللَّهِ ، الْحَمْدُ لِلَّهِ ، اللَّهُ أَكْبَرُ'],
+['Rabbi inni lima anzalta',3,'رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ'],
+['La ilaha illallah wahdahu',10,'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ'],
+['Dua of Yunus',3,'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ'],
+['Raditu billahi Rabba',3,'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا'],
+['Allahumma ajirni minan naar',7,'اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ'],
+['Rabbana atina',1,'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ']];
+const H=(id,g,n,s,r,x)=>Object.assign({id:'h'+id,f:'d',g,n,s,r},x);
+const azk=(id,g)=>H(id,g,'Farz namaz ke baad ke azkaar','Read them before the next prayer','An Islamic book you like',{az:1});
+const nam=(id,g,n)=>H(id,g,n+' namaz on time','Pray qaza + sadqah (set amount)','Favourite meal');
+const ex=(id,n)=>H(id,'ex',n,'Do it double tomorrow','Workout gear');
+const care=(id,n)=>H(id,'care',n,'Do not skip it tomorrow','Something nice for yourself');
+const FRESH=[
+nam(100,'fajr','Fajr'),H(101,'fajr','Surah Talaq, ayat 2 and 3','Read twice the next day','Favourite tea'),azk(102,'fajr'),H(103,'fajr','Surah Kahf (Jumma)','Sadqah (set amount)','Outing with friends',{day:5}),
+nam(110,'zuhr','Zuhr'),azk(111,'zuhr'),nam(120,'asr','Asr'),azk(121,'asr'),
+nam(130,'maghrib','Maghrib'),H(2,'maghrib','Surah Waqiah','Read it after Isha','Favourite tea'),azk(131,'maghrib'),
+nam(140,'isha','Isha'),azk(141,'isha'),H(142,'isha','Surah Mulk','10 extra minutes of Quran in the morning','A good breakfast'),H(143,'isha','Surah Ikhlas x3','Read in the morning','A good breakfast'),H(144,'isha','Ayatul Kursi','Read in the morning','A good breakfast'),H(145,'isha','Last 2 ayat of Surah Baqarah','Read in the morning','A good breakfast'),
+ex(150,'Walk'),ex(151,'Pushups'),ex(152,'Plank'),ex(153,'Sit ups'),ex(154,'Crunches'),ex(155,'Leg raises'),
+care(160,'Brush teeth'),care(161,'Sunscreen'),care(162,'Night cream'),
+H(5,'other','Sleep 7 to 8 hours','Go to bed 30 minutes early','Relax on your day off'),
+H(7,'other','60 minutes on a new skill','Make it up on the weekend','A course or book'),
+H(8,'other','English speaking practice (15 min)','30 minutes tomorrow','An English film you like'),
+H(9,'other','Learn one new thing about agriculture','Learn two tomorrow','Field visit or seminar'),
+H(10,'other','Side hustle time (30 min)','1 hour on the weekend','Spend part of the earnings on yourself'),
+H(11,'other','Guard my eyes (no adult content)','No social media for 24 hours','Outing or a match'),
+H(12,'other',atob('TWFzdHVyYmF0aW9uIGNvbnRyb2w='),'Sadqah (set amount) + phone off at night for 3 days','Something for yourself'),
+{id:'h16',f:'m',n:'Save my target amount on payday',s:'No eating out',r:'Family treat'},
+{id:'h17',f:'m',n:'Sadqah and family share',s:'Pay the same day + set a reminder',r:'Peace of mind and dua'}];
+function upgrade(x){if(x.v===2)return x;
+ const drop=['h0','h1','h3','h4','h6','h13','h14','h15'],old={};x.items.forEach(i=>old[i.id]=i);
+ const items=FRESH.map(n=>{const o=old[n.id];if(!o)return n;const m=Object.assign({},n,{s:o.s,r:o.r});
+  if(o.n!=='Self-control'&&n.id!=='h2')m.n=o.n;return m});
+ x.items.forEach(i=>{if(!drop.includes(i.id)&&!FRESH.some(n=>n.id===i.id))items.push(i.f==='d'?Object.assign({g:'other'},i):i)});
+ return {v:2,items,log:x.log||{}}}
+let S={v:2,items:FRESH,log:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.items)S=upgrade(x)}catch(e){}
+let tab='d',off=0,edit=null,note='',armed='';const open=new Set();
 function sure(b){if(armed===b.dataset.a){armed='';return true}armed=b.dataset.a;b.textContent='Tap again to confirm';return false}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){document.querySelector('header small').textContent='Could not save on this device. Copy a backup from Settings.'}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -76,50 +96,66 @@ function date(f,o){const d=new Date();d.setHours(12,0,0,0);
  if(f==='m'){d.setDate(1);d.setMonth(d.getMonth()+o)}return d}
 const key=(f,o)=>f==='m'?'m'+iso(date(f,o)).slice(0,7):f+iso(date(f,o));
 const get=(k,id)=>(S.log[k]||{})[id]||{};
-function streak(it){let o=0,n=0;if(get(key(it.f,0),it.id).v!=='y'){if(get(key(it.f,0),it.id).v==='x')return 0;o=-1}
- while(get(key(it.f,o),it.id).v==='y'){n++;o--}return n}
+const due=(i,o)=>i.day===undefined||date('d',o).getDay()===i.day;
+const unit=i=>i.day===undefined?UNIT[i.f]:'Fridays';
+const goal=i=>i.day!==undefined?4:{d:7,w:4,m:3}[i.f];
+function streak(it){let n=0;for(let o=0;o>-800;o--){if(!due(it,o))continue;const v=get(key(it.f,o),it.id).v;
+ if(v==='y')n++;else if(o===0&&v!=='x')continue;else break}return n}
 function label(f){const d=date(f,off),o={day:'numeric',month:'short'};
  if(f==='d')return off===0?'Today, '+d.toLocaleDateString('en-GB',o):d.toLocaleDateString('en-GB',{weekday:'short',...o});
  if(f==='w'){const e=new Date(d);e.setDate(e.getDate()+6);return d.toLocaleDateString('en-GB',o)+' – '+e.toLocaleDateString('en-GB',o)}
  return d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}
-function list(){const items=S.items.filter(i=>i.f===tab),k=key(tab,off);
- const done=items.filter(i=>get(k,i.id).v==='y').length;
- return `<div class="bar"><button data-a="prev" aria-label="Previous">‹</button><span>${label(tab)} · ${done}/${items.length}</span><button data-a="next" aria-label="Next" ${off?'':'disabled style="opacity:.3"'}>›</button></div>`+
- items.map(i=>{const e=get(k,i.id),n=streak(i),g=GOAL[i.f];
+const bar=t=>`<div class="bar"><button data-a="prev" aria-label="Previous">‹</button><span>${t}</span><button data-a="next" aria-label="Next" ${off?'':'disabled style="opacity:.3"'}>›</button></div>`;
+function card(i,k){const e=get(k,i.id),n=streak(i),g=goal(i),z=e.z||[];
  return `<div class="card"><div class="row"><b>${esc(i.n)}</b><button class="mk ${e.v==='y'?'y':''}" data-a="y" data-id="${i.id}" aria-label="Done">✓</button><button class="mk ${e.v==='x'?'x':''}" data-a="x" data-id="${i.id}" aria-label="Missed">✕</button></div>
- <div class="sub">Streak: ${n} ${UNIT[i.f]}</div>
+ ${i.az?`<button data-a="open" data-id="${i.id}" style="margin-top:8px">${open.has(i.id)?'Hide':'Show'} azkaar (${z.length}/${AZKAAR.length})</button>${open.has(i.id)?AZKAAR.map((a,j)=>`<div class="az"><div class="row"><b>${a[0]} ×${a[1]}</b><button class="mk ${z.includes(j)?'y':''}" data-a="z" data-id="${i.id}" data-j="${j}" aria-label="Read">✓</button></div><div class="ar" lang="ar" dir="rtl">${a[2]}</div></div>`).join(''):''}`:''}
  ${e.v==='x'?`<div class="sub saza">Saza: ${esc(i.s)}</div><button data-a="paid" data-id="${i.id}" style="margin-top:6px">${e.p?'Saza completed ✓':'Mark saza completed'}</button>`:''}
- ${off===0&&e.v==='y'&&n&&n%g===0?`<div class="sub inaam"><b>Inaam unlocked:</b> ${esc(i.r)}</div>`:`<div class="sub">Inaam in ${g-n%g} ${UNIT[i.f]}: ${esc(i.r)}</div>`}</div>`}).join('')}
-function pct(o){const it=S.items.filter(i=>i.f==='d'),k=key('d',o);return it.length?Math.round(100*it.filter(i=>get(k,i.id).v==='y').length/it.length):0}
+ ${off===0&&e.v==='y'&&n&&n%g===0?`<div class="sub inaam"><b>Inaam unlocked:</b> ${esc(i.r)}</div>`:`<div class="sub">Streak ${n} · Inaam in ${g-n%g} ${unit(i)}: ${esc(i.r)}</div>`}</div>`}
+function list(){const k=key(tab,off),items=S.items.filter(i=>i.f===tab&&(tab!=='d'||due(i,off)));
+ const done=items.filter(i=>get(k,i.id).v==='y').length;
+ let h=bar(`${label(tab)} · ${done}/${items.length}`);
+ if(tab!=='d')return h+items.map(i=>card(i,k)).join('');
+ SEC.forEach(([g,t])=>{const a=items.filter(i=>(i.g||'other')===g);if(a.length)h+=`<h2 class="sec">${t} · ${a.filter(i=>get(k,i.id).v==='y').length}/${a.length}</h2>`+a.map(i=>card(i,k)).join('')});return h}
+function week(){const start=date('w',off),now=date('d',0);let offs=[];
+ for(let j=0;j<7;j++){const d=new Date(start);d.setDate(d.getDate()+j);const o=Math.round((d-now)/864e5);if(o<=0)offs.push(o)}
+ const row=i=>{const x=offs.filter(o=>due(i,o));return `<div class="row sub"><b>${esc(i.n)}${i.g&&i.n.startsWith('Farz')?' ('+i.g+')':''}</b><span>${x.filter(o=>get(key('d',o),i.id).v==='y').length}/${x.length}</span></div>`};
+ let h=bar(label('w'))+S.items.filter(i=>i.f==='w').map(i=>card(i,key('w',off))).join('');
+ SEC.forEach(([g,t])=>{const a=S.items.filter(i=>i.f==='d'&&(i.g||'other')===g);if(a.length)h+=`<div class="card"><h2>${t}</h2>${a.map(row).join('')}</div>`});return h}
+function pct(o){const it=S.items.filter(i=>i.f==='d'&&due(i,o)),k=key('d',o);return it.length?Math.round(100*it.filter(i=>get(k,i.id).v==='y').length/it.length):0}
 function progress(){let bars='';for(let o=-6;o<=0;o++){const p=pct(o);bars+=`<div>${p}%<i style="height:${p*.75}%"></i>${date('d',o).toLocaleDateString('en-GB',{weekday:'short'})}</div>`}
  let t=0;for(let o=-29;o<=0;o++)t+=pct(o);
- return `<div class="card"><h2>Last 7 days</h2><div class="chart">${bars}</div></div><div class="card"><h2>30-day average: ${Math.round(t/30)}%</h2><div class="sub">Days with no tick count as not done.</div></div><div class="card"><h2>Streaks</h2>${S.items.map(i=>`<div class="row sub"><b>${esc(i.n)}</b><span>${streak(i)} ${UNIT[i.f]}</span></div>`).join('')}</div>`}
-function form(i){return `<div class="card"><h2>${i.id?'Edit habit':'New habit'}</h2><label>Habit<input id="fn" value="${esc(i.n)}"></label><label>Check<select id="ff">${[['d','Daily'],['w','Weekly'],['m','Monthly']].map(a=>`<option value="${a[0]}" ${i.f===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label><label>Saza<input id="fs" value="${esc(i.s)}"></label><label>Inaam<input id="fr" value="${esc(i.r)}"></label><div class="row" style="margin-top:12px"><button class="p" data-a="saveh">Save</button><button data-a="cancel">Cancel</button>${i.id?'<button class="saza" data-a="del">Delete</button>':''}</div></div>`}
+ return `<div class="card"><h2>Last 7 days</h2><div class="chart">${bars}</div></div><div class="card"><h2>30-day average: ${Math.round(t/30)}%</h2><div class="sub">Days with no tick count as not done.</div></div><div class="card"><h2>Streaks</h2>${S.items.map(i=>`<div class="row sub"><b>${esc(i.n)}${i.g&&SEC.findIndex(s=>s[0]===i.g)<5?' ('+i.g+')':''}</b><span>${streak(i)} ${unit(i)}</span></div>`).join('')}</div>`}
+const opts=(a,v)=>a.map(x=>`<option value="${x[0]}" ${v===x[0]?'selected':''}>${x[1]}</option>`).join('');
+function form(i){return `<div class="card"><h2>${i.id?'Edit habit':'New habit'}</h2><label>Habit<input id="fn" value="${esc(i.n)}"></label><label>Check<select id="ff">${opts([['d','Daily'],['w','Weekly'],['m','Monthly']],i.f)}</select></label><label>Section (daily only)<select id="fg">${opts(SEC,i.g||'other')}</select></label><label>Saza<input id="fs" value="${esc(i.s)}"></label><label>Inaam<input id="fr" value="${esc(i.r)}"></label><div class="row" style="margin-top:12px"><button class="p" data-a="saveh">Save</button><button data-a="cancel">Cancel</button>${i.id?'<button class="saza" data-a="del">Delete</button>':''}</div></div>`}
 function settings(){if(edit)return form(edit);
  return `<button class="p" data-a="new" style="width:100%;margin-bottom:10px">+ Add habit</button>`+
- S.items.map(i=>`<div class="card row"><b>${esc(i.n)}</b><button data-a="edit" data-id="${i.id}">Edit</button></div>`).join('')+
+ S.items.map(i=>`<div class="card row"><b>${esc(i.n)}${i.g&&i.g!=='other'?`<div class="sub">${SEC.find(s=>s[0]===i.g)[1]}</div>`:''}</b><button data-a="edit" data-id="${i.id}">Edit</button></div>`).join('')+
  `<div class="card"><h2>Backup and restore</h2><div class="sub">Data stays on this phone. Copy the backup and keep it somewhere private.</div><textarea id="bk" rows="4" placeholder="Paste a backup here to restore"></textarea><div class="row" style="margin-top:8px"><button data-a="backup">Copy backup</button><button data-a="restore">Restore</button></div><div class="sub">${note}</div></div>`}
-function draw(){document.getElementById('m').innerHTML=tab==='p'?progress():tab==='s'?settings():list();
+function draw(){document.getElementById('m').innerHTML=tab==='p'?progress():tab==='s'?settings():tab==='w'?week():list();
  document.getElementById('nav').innerHTML=[['d','Daily'],['w','Weekly'],['m','Monthly'],['p','Progress'],['s','Settings']].map(a=>`<button data-t="${a[0]}" class="${tab===a[0]?'on':''}">${a[1]}</button>`).join('')}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.t){tab=b.dataset.t;off=0;edit=null;note='';draw();scrollTo(0,0);return}
  const a=b.dataset.a,id=b.dataset.id;
  if(a==='prev')off--;if(a==='next'&&off<0)off++;
- if(a==='y'||a==='x'||a==='paid'){const k=key(tab,off),o=S.log[k]||(S.log[k]={}),e=o[id]||{};
-  if(a==='paid')e.p=!e.p;else{e.v=e.v===a?'':a;e.p=false}o[id]=e;save()}
- if(a==='new')edit={id:'',f:'d',n:'',s:'',r:''};
+ if(a==='open')open.has(id)?open.delete(id):open.add(id);
+ if(a==='y'||a==='x'||a==='paid'||a==='z'){const f=S.items.find(i=>i.id===id).f,k=key(f,off),o=S.log[k]||(S.log[k]={}),e=o[id]||{};
+  if(a==='paid')e.p=!e.p;
+  else if(a==='z'){const j=+b.dataset.j,z=e.z||[];e.z=z.includes(j)?z.filter(v=>v!==j):[...z,j];if(e.z.length===AZKAAR.length){e.v='y';e.p=false}else if(e.v==='y')e.v=''}
+  else{e.v=e.v===a?'':a;e.p=false}o[id]=e;save()}
+ if(a==='new')edit={id:'',f:'d',g:'other',n:'',s:'',r:''};
  if(a==='edit'){edit=S.items.find(i=>i.id===id);scrollTo(0,0)}
  if(a==='cancel')edit=null;
  if(a==='saveh'){const v=x=>document.getElementById(x).value.trim();if(!v('fn'))return;
-  const h={id:edit.id||'h'+Date.now(),f:v('ff'),n:v('fn'),s:v('fs'),r:v('fr')},x=S.items.findIndex(i=>i.id===h.id);
+  const h=Object.assign({},edit,{id:edit.id||'h'+Date.now(),f:v('ff'),n:v('fn'),s:v('fs'),r:v('fr'),g:v('fg')}),x=S.items.findIndex(i=>i.id===h.id);
+  if(h.f!=='d'){delete h.g;delete h.day}
   if(x<0)S.items.push(h);else S.items[x]=h;edit=null;save()}
  if(a==='del'){if(!sure(b))return;S.items=S.items.filter(i=>i.id!==edit.id);edit=null;save()}
  if(a==='backup'){const t=JSON.stringify(S),box=document.getElementById('bk');box.value=t;box.select();
   const msg=s=>{note=s;draw();document.getElementById('bk').value=t};
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>msg('Backup copied.'),()=>msg('Select the text above and copy it.'));else msg('Select the text above and copy it.');return}
  if(a==='restore'){try{const x=JSON.parse(document.getElementById('bk').value);
-  if(!Array.isArray(x.items)||!x.log||!x.items.every(i=>/^h\d+$/.test(i.id)&&GOAL[i.f]))throw 0;
-  if(!sure(b))return;S=x;save();note='Restored.'}catch(e){note='This backup text is not valid.'}}
+  if(!Array.isArray(x.items)||!x.log||!x.items.every(i=>/^h\d+$/.test(i.id)&&UNIT[i.f]&&(!i.g||SEC.some(s=>s[0]===i.g))))throw 0;
+  if(!sure(b))return;S=upgrade(x);save();note='Restored.'}catch(e){note='This backup text is not valid.'}}
  draw()});
 draw();
 </script>
